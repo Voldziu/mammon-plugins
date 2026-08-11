@@ -4,8 +4,8 @@
 mammon-plugins/
 ├── agents/                     # SOURCE OF TRUTH — <name>.agent.md (Copilot agent format + frontmatter)
 ├── skills/                     # SOURCE OF TRUTH — <name>/SKILL.md (+ scripts/ references/ assets/)
-├── plugins/                    # PLUGIN DEFINITIONS — hand-authored plugin.json only (pre-materialize)
-│   └── <plugin>/plugin.json    #   lists which agents + skills to include
+├── plugins/                    # PLUGIN DEFINITIONS — hand-authored plugin.source.json only
+│   └── <plugin>/plugin.source.json  # lists which agents + skills to include (source of truth)
 ├── scripts/
 │   ├── materialize_plugins.js  # node; copies sources into each plugin dir and
 │   │                           #   emits Copilot served plugin.json + Claude
@@ -37,8 +37,10 @@ mammon-plugins/
 
 ### Plugin definition
 
-`plugins/<plugin>/plugin.json` (hand-authored). Composition lives under a
-repo namespace, mirroring awesome-copilot:
+`plugins/<plugin>/plugin.source.json` (hand-authored — the source of truth).
+Materialization reads it and writes the served `plugin.json` beside it, so the
+composition is never clobbered and regeneration is idempotent. Composition lives
+under a repo namespace, mirroring awesome-copilot:
 
 ```json
 {
@@ -67,7 +69,7 @@ resolve back to `ROOT/agents/foo.agent.md` and `ROOT/skills/bar/`.
 
 Adapted from awesome-copilot's `materialize-plugins.mjs`. Per plugin:
 
-1. Read `plugins/<plugin>/plugin.json`.
+1. Read `plugins/<plugin>/plugin.source.json` (never the generated `plugin.json`).
 2. Resolve each composition entry to its root source
    (`./agents/foo.md` → `agents/foo.agent.md`; `./skills/bar/` → `skills/bar/`).
 3. Copy the source into the plugin dir (`plugins/<plugin>/agents/foo.md`,
@@ -88,12 +90,16 @@ by **both** ecosystems (decision: shared materialized dirs).
 - Add Claude `.claude-plugin/plugin.json` emission per plugin.
 - Add root `marketplace.json` generation (fold in behavior of
   awesome-copilot's separate `generate-marketplace.mjs`).
+- Read from `plugin.source.json` and write the served `plugin.json` to a
+  distinct path, so materialization is idempotent and never overwrites the
+  hand-authored composition (awesome-copilot serves onto a separate branch;
+  we commit to main, so source and served must be different files).
 
 ## Workflow & generated-file hygiene
 
 - `.github/workflows/materialize.yml`:
   - Trigger: `push` to `main` with `paths:` limited to `agents/**`,
-    `skills/**`, `plugins/**/plugin.json`, `scripts/materialize_plugins.js`.
+    `skills/**`, `plugins/**/plugin.source.json`, `scripts/materialize_plugins.js`.
   - Steps: checkout → setup-node → `node scripts/materialize_plugins.js` →
     commit result with `[skip ci]` in the message (bot commit back to main).
   - Loop prevention: `paths` filter excludes materialized subtrees; `[skip ci]`

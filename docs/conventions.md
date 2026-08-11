@@ -11,8 +11,10 @@
 - Optional: `scripts/` (executables), `references/` (load-on-demand docs), `assets/` (templates).
 - Keep `SKILL.md` short; push detail into `references/`.
 
-## Plugins (`plugins/<name>/plugin.json`)
-- Hand-author only `plugin.json`. Materialized content is CI-generated.
+## Plugins (`plugins/<name>/plugin.source.json`)
+- Hand-author only `plugin.source.json`. The served `plugin.json`, the
+  `.claude-plugin/plugin.json`, and all copied agent/skill content are
+  CI-generated — never edit them by hand.
 - Composition under `extensions["com.mammon.plugins"]` with `agents` and `skills` arrays.
 - Paths are plugin-relative: `./agents/foo.md`, `./skills/bar/`.
 
