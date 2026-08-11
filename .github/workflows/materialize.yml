@@ -1,0 +1,35 @@
+name: Materialize plugins
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "agents/**"
+      - "skills/**"
+      - "plugins/**/plugin.source.json"
+      - "scripts/materialize_plugins.js"
+
+permissions:
+  contents: write
+
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Materialize
+        run: node scripts/materialize_plugins.js
+      - name: Commit materialized output
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add plugins/ .claude-plugin/
+          if git diff --cached --quiet; then
+            echo "No materialization changes."
+          else
+            git commit -m "chore: materialize plugins [skip ci]"
+            git push
+          fi
