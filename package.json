@@ -1,0 +1,10 @@
+{
+  "name": "mammon-plugins",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "materialize": "node scripts/materialize_plugins.js",
+    "test": "node --test"
+  }
+}
