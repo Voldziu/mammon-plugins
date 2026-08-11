@@ -48,10 +48,13 @@ export function materializePlugins(root) {
 
   for (const dirName of dirs) {
     const pluginPath = path.join(pluginsDir, dirName);
+    // Source of truth is the hand-authored plugin.source.json (holds composition).
+    // The served plugin.json is generated below and must never be read back.
+    const sourcePath = path.join(pluginPath, "plugin.source.json");
+    if (!fs.existsSync(sourcePath)) continue;
     const manifestPath = path.join(pluginPath, "plugin.json");
-    if (!fs.existsSync(manifestPath)) continue;
 
-    const meta = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    const meta = JSON.parse(fs.readFileSync(sourcePath, "utf8"));
     const composition = meta.extensions?.[NS] ?? {};
     const claudeSkills = [];
 

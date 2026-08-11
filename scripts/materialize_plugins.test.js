@@ -13,7 +13,7 @@ function fixture() {
   fs.writeFileSync(path.join(root, "agents", "hello.agent.md"), "AGENT");
   fs.writeFileSync(path.join(root, "skills", "greet", "SKILL.md"), "SKILL");
   fs.writeFileSync(
-    path.join(root, "plugins", "starter", "plugin.json"),
+    path.join(root, "plugins", "starter", "plugin.source.json"),
     JSON.stringify({
       name: "starter",
       version: "1.0.0",
@@ -56,4 +56,20 @@ test("copies sources, strips composition, emits claude + marketplace", () => {
   );
   assert.equal(mkt.plugins[0].name, "starter");
   assert.equal(mkt.plugins[0].source, "./plugins/starter");
+});
+
+test("is idempotent — source survives, second run matches first", () => {
+  const root = fixture();
+  materializePlugins(root);
+  const pdir = path.join(root, "plugins", "starter");
+  const claude1 = fs.readFileSync(path.join(pdir, ".claude-plugin", "plugin.json"), "utf8");
+  const source1 = fs.readFileSync(path.join(pdir, "plugin.source.json"), "utf8");
+
+  materializePlugins(root);
+  const claude2 = fs.readFileSync(path.join(pdir, ".claude-plugin", "plugin.json"), "utf8");
+  const source2 = fs.readFileSync(path.join(pdir, "plugin.source.json"), "utf8");
+
+  assert.equal(claude2, claude1, "claude manifest must be stable across runs");
+  assert.equal(source2, source1, "plugin.source.json must never be overwritten");
+  assert.deepEqual(JSON.parse(claude2).skills, ["./skills/greet"]);
 });
