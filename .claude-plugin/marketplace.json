@@ -6,6 +6,19 @@
   "description": "Mikolaj's personal agents & skills as installable plugins.",
   "plugins": [
     {
+      "name": "dev-lifecycle",
+      "source": "./plugins/dev-lifecycle",
+      "description": "An opinionated, self-contained orchestration layer that drives a feature through requirements, design, planning, implementation, testing, and review.",
+      "keywords": [
+        "lifecycle",
+        "sdlc",
+        "requirements",
+        "planning",
+        "tdd",
+        "review"
+      ]
+    },
+    {
       "name": "starter",
       "source": "./plugins/starter",
       "description": "Starter plugin bundling the example agent and greet skill.",

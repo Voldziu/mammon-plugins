@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "dev-lifecycle",
+  "description": "An opinionated, self-contained orchestration layer that drives a feature through requirements, design, planning, implementation, testing, and review.",
+  "version": "1.0.0",
+  "author": { "name": "Mikolaj Machalski" },
+  "repository": "https://github.com/Voldziu/mammon-plugins",
+  "license": "MIT",
+  "keywords": ["lifecycle", "sdlc", "requirements", "planning", "tdd", "review"],
+  "extensions": {
+    "com.mammon.plugins": {
+      "agents": [
+        "./agents/code-reviewer.md",
+        "./agents/researcher.md"
+      ],
+      "skills": [
+        "./skills/dev-lifecycle/",
+        "./skills/gather-requirements/",
+        "./skills/model-domain/",
+        "./skills/plan-work/",
+        "./skills/implement-tdd/",
+        "./skills/write-tests/"
+      ]
+    }
+  }
+}
