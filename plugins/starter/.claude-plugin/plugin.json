@@ -1,0 +1,17 @@
+{
+  "name": "starter",
+  "version": "1.0.0",
+  "description": "Starter plugin bundling the example agent and greet skill.",
+  "author": {
+    "name": "Mikolaj Machalski"
+  },
+  "repository": "https://github.com/mikolajmachalski/mammon-plugins",
+  "license": "MIT",
+  "keywords": [
+    "example",
+    "starter"
+  ],
+  "skills": [
+    "./skills/greet"
+  ]
+}

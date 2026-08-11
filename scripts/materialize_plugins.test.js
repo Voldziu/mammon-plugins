@@ -1,0 +1,59 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "fs";
+import os from "os";
+import path from "path";
+import { materializePlugins } from "./materialize_plugins.js";
+
+function fixture() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mammon-"));
+  fs.mkdirSync(path.join(root, "agents"), { recursive: true });
+  fs.mkdirSync(path.join(root, "skills", "greet"), { recursive: true });
+  fs.mkdirSync(path.join(root, "plugins", "starter"), { recursive: true });
+  fs.writeFileSync(path.join(root, "agents", "hello.agent.md"), "AGENT");
+  fs.writeFileSync(path.join(root, "skills", "greet", "SKILL.md"), "SKILL");
+  fs.writeFileSync(
+    path.join(root, "plugins", "starter", "plugin.json"),
+    JSON.stringify({
+      name: "starter",
+      version: "1.0.0",
+      description: "d",
+      keywords: ["k"],
+      extensions: {
+        "com.mammon.plugins": {
+          agents: ["./agents/hello.md"],
+          skills: ["./skills/greet/"],
+        },
+      },
+    })
+  );
+  return root;
+}
+
+test("copies sources, strips composition, emits claude + marketplace", () => {
+  const root = fixture();
+  materializePlugins(root);
+  const pdir = path.join(root, "plugins", "starter");
+
+  // sources copied
+  assert.equal(fs.readFileSync(path.join(pdir, "agents", "hello.md"), "utf8"), "AGENT");
+  assert.equal(fs.readFileSync(path.join(pdir, "skills", "greet", "SKILL.md"), "utf8"), "SKILL");
+
+  // copilot served manifest strips composition namespace
+  const served = JSON.parse(fs.readFileSync(path.join(pdir, "plugin.json"), "utf8"));
+  assert.equal(served.extensions?.["com.mammon.plugins"], undefined);
+  assert.equal(served.name, "starter");
+
+  // claude manifest lists skills
+  const claude = JSON.parse(
+    fs.readFileSync(path.join(pdir, ".claude-plugin", "plugin.json"), "utf8")
+  );
+  assert.deepEqual(claude.skills, ["./skills/greet"]);
+
+  // root marketplace indexes the plugin
+  const mkt = JSON.parse(
+    fs.readFileSync(path.join(root, ".claude-plugin", "marketplace.json"), "utf8")
+  );
+  assert.equal(mkt.plugins[0].name, "starter");
+  assert.equal(mkt.plugins[0].source, "./plugins/starter");
+});

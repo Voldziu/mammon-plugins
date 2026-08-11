@@ -1,0 +1,18 @@
+{
+  "name": "mammon-plugins",
+  "owner": {
+    "name": "Mikolaj Machalski"
+  },
+  "description": "Mikolaj's personal agents & skills as installable plugins.",
+  "plugins": [
+    {
+      "name": "starter",
+      "source": "./plugins/starter",
+      "description": "Starter plugin bundling the example agent and greet skill.",
+      "keywords": [
+        "example",
+        "starter"
+      ]
+    }
+  ]
+}
