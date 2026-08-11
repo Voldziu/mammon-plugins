@@ -21,3 +21,10 @@
 ## Changing things
 - Add an ADR under `docs/decisions/` for any architectural decision.
 - Add a `CHANGELOG.md` entry for anything notable.
+
+## Coexistence with other installed packs (ADR 0004)
+- Never reuse a `name` that a common external pack uses; keep names distinctive.
+- Scope skill descriptions to their own plugin flow/artifacts to avoid trigger
+  competition.
+- Skills are self-contained: they never reference, require, or invoke another
+  pack, but are written to be compatible with common workflow/style modes.

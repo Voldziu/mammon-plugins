@@ -1,6 +1,6 @@
 ---
 name: model-domain
-description: Turn requirements into a domain model and chosen approach. Use after requirements, before planning. Writes design.md capturing entities, invariants, flows, and the selected approach.
+description: Turn requirements into a domain model and chosen approach within the dev-lifecycle flow. Use after requirements, before planning. Writes docs/lifecycle/<slug>/design.md capturing entities, invariants, flows, and the selected approach.
 ---
 
 # Model the domain

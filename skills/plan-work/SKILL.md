@@ -1,6 +1,6 @@
 ---
 name: plan-work
-description: Turn a design into an ordered, bite-sized, testable implementation plan. Use after design, before implementing. Writes plan.md with concrete tasks and file paths.
+description: Turn a design into an ordered, bite-sized, testable implementation plan within the dev-lifecycle flow. Use after design, before implementing. Writes docs/lifecycle/<slug>/plan.md with concrete tasks and file paths.
 ---
 
 # Plan the work

@@ -1,6 +1,6 @@
 ---
 name: gather-requirements
-description: Turn a rough feature idea into a written requirements doc. Use at the start of a feature, before design or planning. Asks focused questions, then writes requirements.md.
+description: Turn a rough feature idea into a written requirements doc within the dev-lifecycle flow. Use at the start of a feature, before design or planning. Asks focused questions, then writes docs/lifecycle/<slug>/requirements.md.
 ---
 
 # Gather requirements

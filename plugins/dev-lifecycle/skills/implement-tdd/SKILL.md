@@ -1,6 +1,6 @@
 ---
 name: implement-tdd
-description: Implement a plan task-by-task using test-driven development. Use when a plan exists and it's time to write code. Red-green-commit per task.
+description: Implement a dev-lifecycle plan task-by-task using test-driven development. Use when a docs/lifecycle/<slug>/plan.md exists and it's time to write code. Red-green-commit per task.
 ---
 
 # Implement (TDD)

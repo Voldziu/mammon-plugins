@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Harden a feature's test coverage after implementation. Use to add edge-case, error-path, and integration tests beyond the TDD unit tests. Focuses on the gaps that matter.
+description: Harden a dev-lifecycle feature's test coverage after implementation. Use to add edge-case, error-path, and integration tests beyond the TDD unit tests, driven by the design's invariants. Focuses on the gaps that matter.
 ---
 
 # Write tests
