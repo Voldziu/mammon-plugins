@@ -73,3 +73,27 @@ test("is idempotent — source survives, second run matches first", () => {
   assert.equal(source2, source1, "plugin.source.json must never be overwritten");
   assert.deepEqual(JSON.parse(claude2).skills, ["./skills/greet"]);
 });
+
+test("prunes stale materialized copies when a skill is removed", () => {
+  const root = fixture();
+  // add a second skill and compose both
+  fs.mkdirSync(path.join(root, "skills", "farewell"), { recursive: true });
+  fs.writeFileSync(path.join(root, "skills", "farewell", "SKILL.md"), "BYE");
+  const srcPath = path.join(root, "plugins", "starter", "plugin.source.json");
+  const src = JSON.parse(fs.readFileSync(srcPath, "utf8"));
+  src.extensions["com.mammon.plugins"].skills = ["./skills/greet/", "./skills/farewell/"];
+  fs.writeFileSync(srcPath, JSON.stringify(src));
+  materializePlugins(root);
+  const pdir = path.join(root, "plugins", "starter");
+  assert.ok(fs.existsSync(path.join(pdir, "skills", "farewell")), "farewell materialized first");
+
+  // remove farewell from composition and re-materialize
+  src.extensions["com.mammon.plugins"].skills = ["./skills/greet/"];
+  fs.writeFileSync(srcPath, JSON.stringify(src));
+  materializePlugins(root);
+
+  assert.ok(!fs.existsSync(path.join(pdir, "skills", "farewell")), "stale skill dir must be pruned");
+  assert.ok(fs.existsSync(path.join(pdir, "skills", "greet")), "kept skill remains");
+  const claude = JSON.parse(fs.readFileSync(path.join(pdir, ".claude-plugin", "plugin.json"), "utf8"));
+  assert.deepEqual(claude.skills, ["./skills/greet"]);
+});

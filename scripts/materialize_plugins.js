@@ -58,6 +58,12 @@ export function materializePlugins(root) {
     const composition = meta.extensions?.[NS] ?? {};
     const claudeSkills = [];
 
+    // Prune previously generated artifacts so removed/renamed entries disappear.
+    // Never touch plugin.source.json (the hand-authored source of truth).
+    for (const gen of ["agents", "skills", ".claude-plugin", "plugin.json"]) {
+      fs.rmSync(path.join(pluginPath, gen), { recursive: true, force: true });
+    }
+
     for (const relPath of composition.agents ?? []) {
       const src = resolveSource(root, relPath);
       if (!src || !fs.existsSync(src)) { console.warn(`  \u26a0 ${dirName}: agent not found: ${relPath}`); warnings++; continue; }
